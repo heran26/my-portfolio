@@ -1,6 +1,6 @@
 // src/components/SolarSystem.tsx
 import { useFrame, useThree } from "@react-three/fiber";
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useState, useEffect } from "react";
 import { Mesh, Vector3 } from "three";
 import { useGLTF, Line, Html } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -181,6 +181,15 @@ function SolarSystem({
 }: SolarSystemProps) {
   const sunRef = useRef<Mesh>(null);
   const planetRefs = useRef<(Mesh | null)[]>([]);
+  const [hovered, setHovered] = useState<number | null>(null);
+
+  // Hand cursor over planets, and always reset it when leaving
+  useEffect(() => {
+    document.body.style.cursor = hovered !== null && selectedPlanet === null ? "pointer" : "";
+    return () => {
+      document.body.style.cursor = "";
+    };
+  }, [hovered, selectedPlanet]);
 
   const { camera, controls } = useThree();
   const defaultCameraPosition = useMemo(() => new Vector3(80, 60, 80), []);
@@ -299,34 +308,105 @@ function SolarSystem({
               onClick={(e) => {
                 if (selectedPlanet === null) {
                   e.stopPropagation();
+                  setHovered(null);
                   setSelectedPlanet(index);
                 }
               }}
+              onPointerOver={(e) => {
+                if (selectedPlanet === null) {
+                  e.stopPropagation();
+                  setHovered(index);
+                }
+              }}
+              onPointerOut={() => setHovered((h) => (h === index ? null : h))}
             >
               <primitive object={planetModel.clone()} scale={planet.size * 2} />
 
               {/* Guide tooltip - shows only when it's the current guided planet and no project is selected */}
-              {isCurrentGuide && selectedPlanet === null && (
+              {/* Hover label: shows which project this planet holds */}
+              {hovered === index && selectedPlanet === null && (
                 <Html
                   center
                   position={[0, planet.size * 2.8 + 1, 0]}
                   style={{
                     transform: "translate(-50%, -100%)",
-                    background: "rgba(30, 41, 59, 0.92)",
+                    background: "rgba(15, 23, 42, 0.94)",
                     color: "#e2e8f0",
-                    padding: "14px 22px",
-                    borderRadius: "16px",
-                    border: "2px solid #fbbf24",
-                    fontSize: "1.15rem",
-                    fontWeight: 500,
+                    padding: "12px 18px",
+                    borderRadius: "14px",
+                    border: "2px solid #22d3ee",
+                    textAlign: "center",
                     whiteSpace: "nowrap",
                     pointerEvents: "none",
-                    boxShadow: "0 6px 20px rgba(251, 191, 36, 0.35)",
+                    boxShadow: "0 6px 22px rgba(34, 211, 238, 0.4)",
                     backdropFilter: "blur(6px)",
                     zIndex: 100,
                   }}
                 >
-                   Project {index + 1}
+                  <div style={{ fontSize: "1.05rem", fontWeight: 700, color: "#22d3ee" }}>
+                    {planet.project}
+                  </div>
+                  <div style={{ fontSize: "0.8rem", color: "#94a3b8", marginTop: 3 }}>
+                    {planet.name} · Click to explore
+                  </div>
+                </Html>
+              )}
+
+              {/* Guide label: clicking it opens the project, just like clicking the planet */}
+              {isCurrentGuide && selectedPlanet === null && hovered !== index && (
+                <Html
+                  center
+                  position={[0, planet.size * 2.8 + 1, 0]}
+                  style={{
+                    transform: "translate(-50%, -100%)",
+                    zIndex: 100,
+                  }}
+                >
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open Project ${index + 1}: ${planet.project}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setHovered(null);
+                      setSelectedPlanet(index);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setHovered(null);
+                        setSelectedPlanet(index);
+                      }
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = "scale(1.1)";
+                      e.currentTarget.style.boxShadow = "0 6px 28px rgba(251, 191, 36, 0.7)";
+                      e.currentTarget.style.background = "rgba(51, 65, 85, 0.96)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "scale(1)";
+                      e.currentTarget.style.boxShadow = "0 6px 20px rgba(251, 191, 36, 0.35)";
+                      e.currentTarget.style.background = "rgba(30, 41, 59, 0.92)";
+                    }}
+                    style={{
+                      background: "rgba(30, 41, 59, 0.92)",
+                      color: "#e2e8f0",
+                      padding: "14px 22px",
+                      borderRadius: "16px",
+                      border: "2px solid #fbbf24",
+                      fontSize: "1.15rem",
+                      fontWeight: 500,
+                      whiteSpace: "nowrap",
+                      cursor: "pointer",
+                      userSelect: "none",
+                      pointerEvents: "auto",
+                      boxShadow: "0 6px 20px rgba(251, 191, 36, 0.35)",
+                      backdropFilter: "blur(6px)",
+                      transition: "transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease",
+                    }}
+                  >
+                    Project {index + 1} →
+                  </div>
                 </Html>
               )}
             </mesh>
