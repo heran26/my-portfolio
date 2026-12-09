@@ -1,5 +1,6 @@
 // Home.tsx
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import Canvas from "../components/ViewCanvas";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { Stars } from "@react-three/drei";
 import {

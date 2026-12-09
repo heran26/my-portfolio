@@ -5,8 +5,6 @@ import { Mesh, Vector3 } from "three";
 import { useGLTF, Line, Html } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
-
-
 // ---------------- Types ----------------
 export interface Planet {
   name: string;
@@ -20,7 +18,7 @@ export interface Planet {
   image: string;
   images?: string[];
   technologies: string[];
-  orientation?: 'portrait' | 'landscape';  // ← Add this (optional)
+  orientation?: 'portrait' | 'landscape';
 }
 
 export interface SolarSystemProps {
@@ -44,8 +42,8 @@ export const planets: Planet[] = [
       "A personalized and inclusive learning app for children aged 4 to 14, featuring interactive games and digital books. The app helps kids learn letters and words, explore cooking basics, discover outer space, and practice sign language through fun, age-appropriate activities. Designed to support different learning styles, it creates an engaging and accessible learning experience for every child.",
     image: "/images/project1.png",
     images: [
-  "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg", "7.jpg", "8.jpg", "9.jpg", "10.jpg",
-],
+      "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg", "7.jpg", "8.jpg", "9.jpg", "10.jpg",
+    ],
     technologies: ["Flutter", "Node JS", "Express JS", "Python", "Mongo DB", "Supabase"],
   },
   {
@@ -60,7 +58,7 @@ export const planets: Planet[] = [
       "The Queue Management System allows users to buy tickets and register in a queue online, helping them avoid long waiting times and making the process faster and easier.",
     image: "/images/project2.png",
     images: [
-  "web1.jpg", "web2.jpg", "web3.jpg", "web4.jpg", "web5.jpg"],
+      "web1.jpg", "web2.jpg", "web3.jpg", "web4.jpg", "web5.jpg"],
     technologies: ["React", "Vite", "JavaScript", "Node.js", "Express.js", "MongoDB", "Vercel"],
   },
   {
@@ -74,8 +72,8 @@ export const planets: Planet[] = [
     description:
       "A cross-platform mobile application built with Flutter that uses AI-powered object detection and segmentation (YOLOv8) to scan retail shelves, identify products, and detect misplaced items. The app provides real-time compliance feedback against predefined planograms, generates reports, and helps retailers improve shelf organization, inventory management, and operational efficiency. The backend is powered by Flask, delivering AI predictions seamlessly to the mobile interface.",
     image: "/images/project3.png",
-     images: [
-  "plan1.PNG", "plan2.PNG", "plan3.PNG", "plan4.PNG", "plan5.PNG", "plan6.PNG", "plan7.PNG",],
+    images: [
+      "plan1.PNG", "plan2.PNG", "plan3.PNG", "plan4.PNG", "plan5.PNG", "plan6.PNG", "plan7.PNG",],
     technologies: ["Flutter", "Express", "NodeJs", "MongoDB", "Python", "Flask", "YOLOv8", "Roboflow", "Polygonal Instance Segmentation"],
   },
   {
@@ -89,8 +87,8 @@ export const planets: Planet[] = [
     description:
       "This is a smart mobile application that helps farmers detect plant diseases early using deep learning and image recognition. By scanning plant leaves, the app identifies diseases and provides detailed information on symptoms, prevention methods, and treatment solutions.The app also includes an integrated agricultural marketplace, allowing farmers to purchase fertilizers and equipment needed for treatment, along with a merchant panel for sellers to manage and list their products. Planto combines AI and mobile technology to support farmers in improving crop health, reducing losses, and increasing productivity.",
     image: "/images/project4.png",
-     images: [
-  "plant1.PNG", "plant2.PNG", "plant3.PNG"],
+    images: [
+      "plant1.PNG", "plant2.PNG", "plant3.PNG"],
     technologies: ["Python", "TensorFlow", "Keras", "Convolutional Neural Networks", "TensorFlow Lite", "Jupyter Notebook", "Flutter", "Dart", "Firebase"],
   },
   {
@@ -105,7 +103,7 @@ export const planets: Planet[] = [
       "DataExchange is a secure digital platform designed to enable Ethiopian government institutions to share data and services efficiently through modern technology. The system replaces manual, paper-based processes with a centralized, API-driven solution that allows institutions to register, request data, review access, and exchange information securely under administrative oversight. By connecting multiple public institutions on one platform, DataExchange helps reduce delays, improve transparency, enhance collaboration, and support better decision-making. The platform ensures high reliability, strong security, and 24/7 access, ultimately improving the quality and speed of public services delivered to citizens.",
     image: "/images/project5.png",
     images: [
-  "inter1.PNG", "inter2.PNG", "inter3.PNG", "inter4.PNG"],
+      "inter1.PNG", "inter2.PNG", "inter3.PNG", "inter4.PNG"],
     technologies: ["React Native", "Node.js", "TypeScript", "Express.js", "SQL", ],
   },
   {
@@ -195,16 +193,16 @@ function SolarSystem({
   const defaultCameraPosition = useMemo(() => new Vector3(80, 60, 80), []);
   const defaultTarget = useMemo(() => new Vector3(0, 5, 0), []);
 
-  const sunData = useGLTF("/models/sun.glb", false);
-  const mercuryData = useGLTF("/models/mercury.glb", false);
-  const venusData = useGLTF("/models/venus.glb", false);
-  const earthData = useGLTF("/models/earth.glb", false);
-  const marsData = useGLTF("/models/mars.glb", false);
-  const jupiterData = useGLTF("/models/jupiter.glb", false);
-  const saturnData = useGLTF("/models/saturn.glb", false);
-  const uranusData = useGLTF("/models/uranus.glb", false);
-  const neptuneData = useGLTF("/models/neptune.glb", false);
-  const plutoData = useGLTF("/models/pluto.glb", false);
+  const sunData = useGLTF("/models/sun.glb");
+  const mercuryData = useGLTF("/models/mercury.glb");
+  const venusData = useGLTF("/models/venus.glb");
+  const earthData = useGLTF("/models/earth.glb");
+  const marsData = useGLTF("/models/mars.glb");
+  const jupiterData = useGLTF("/models/jupiter.glb");
+  const saturnData = useGLTF("/models/saturn.glb");
+  const uranusData = useGLTF("/models/uranus.glb");
+  const neptuneData = useGLTF("/models/neptune.glb");
+  const plutoData = useGLTF("/models/pluto.glb");
 
   const planetModels = useMemo(
     () => [
@@ -229,6 +227,18 @@ function SolarSystem({
       neptuneData,
       plutoData,
     ]
+  );
+
+  // Clone each model ONCE (before, every hover re-cloned all 10 models)
+  const sunScene = useMemo(() => sunData.scene.clone(), [sunData]);
+  const planetScenes = useMemo(
+    () => planetModels.map((m) => m.scene.clone()),
+    [planetModels]
+  );
+  // Orbit lines built ONCE (before, rebuilt on every render)
+  const orbitPaths = useMemo(
+    () => planets.map((p) => createOrbitPath(p.distance)),
+    []
   );
 
   useFrame(({ clock }) => {
@@ -281,12 +291,12 @@ function SolarSystem({
     <group position={[0, 5, 0]}>
       {selectedPlanet === null && (
         <mesh ref={sunRef} position={[0, 0, 0]}>
-          <primitive object={sunData.scene.clone()} scale={1.0} />
+          <primitive object={sunScene} scale={1.0} />
         </mesh>
       )}
 
       {planets.map((planet, index) => {
-        const planetModel = planetModels[index].scene;
+        const planetModel = planetScenes[index];
 
         if (!planetModel || !planetModel.children.length) return null;
 
@@ -298,7 +308,7 @@ function SolarSystem({
         return (
           <group key={`${planet.name}-group`}>
             {selectedPlanet === null && (
-              <Line points={createOrbitPath(planet.distance)} color="gray" lineWidth={1} />
+              <Line points={orbitPaths[index]} color="gray" lineWidth={1} />
             )}
 
             <mesh
@@ -320,9 +330,8 @@ function SolarSystem({
               }}
               onPointerOut={() => setHovered((h) => (h === index ? null : h))}
             >
-              <primitive object={planetModel.clone()} scale={planet.size * 2} />
+              <primitive object={planetModel} scale={planet.size * 2} />
 
-              {/* Guide tooltip - shows only when it's the current guided planet and no project is selected */}
               {/* Hover label: shows which project this planet holds */}
               {hovered === index && selectedPlanet === null && (
                 <Html

@@ -1,5 +1,6 @@
 // About.tsx
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import Canvas from "../components/ViewCanvas";
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useGLTF, Sparkles, Bounds, Center } from "@react-three/drei";
 import { motion, useReducedMotion } from "framer-motion";
@@ -56,7 +57,7 @@ function useMediaQuery(query: string) {
 // It is centered in its own small canvas, so it can't drift to the middle of the page
 // ========================================
 function AstronautModel({ animated }: { animated: boolean }) {
-  const { scene } = useGLTF("/models/astronaut.glb", false);
+  const { scene } = useGLTF("/models/astronaut.glb");
   const spinRef = useRef<THREE.Group>(null);
   const model = useMemo(() => scene.clone(true), [scene]);
 
@@ -80,7 +81,7 @@ function AstronautModel({ animated }: { animated: boolean }) {
   );
 }
 
-useGLTF.preload("/models/astronaut.glb");
+// (no preload here: it made the astronaut download on every page load)
 
 // ========================================
 // About Section

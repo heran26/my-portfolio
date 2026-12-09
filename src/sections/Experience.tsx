@@ -1,6 +1,6 @@
 // Experience.tsx
 import React, { Suspense, useEffect, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import Canvas from "../components/ViewCanvas";
 import { motion, useReducedMotion } from "framer-motion";
 
 // ========================================

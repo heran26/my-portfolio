@@ -1,5 +1,6 @@
 // Skills.tsx
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import Canvas from "../components/ViewCanvas";
 import { OrbitControls, Html, Line, Stars } from "@react-three/drei";
 import React, { Suspense, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";

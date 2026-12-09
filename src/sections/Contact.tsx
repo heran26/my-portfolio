@@ -1,5 +1,5 @@
 // Contact.tsx
-import { Canvas } from "@react-three/fiber";
+import Canvas from "../components/ViewCanvas";
 import { Sparkles } from "@react-three/drei";
 import { motion, useReducedMotion } from "framer-motion";
 import type { MotionStyle } from "framer-motion";

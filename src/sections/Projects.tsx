@@ -1,5 +1,5 @@
 // src/sections/Projects.tsx
-import { Canvas } from "@react-three/fiber";
+import Canvas from "../components/ViewCanvas";
 import { OrbitControls, Html } from "@react-three/drei";
 import SolarSystem from "../components/SolarSystem";
 import { planets } from "../components/SolarSystem";
@@ -445,6 +445,8 @@ function ProjectDetail({
                       key={src}
                       src={src}
                       alt={`${planet.project} thumbnail ${i + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       onClick={() => setActive(i)}
                       onError={() => markFailed(src)}
                       initial={reduceMotion ? false : { opacity: 0, y: 10 }}
