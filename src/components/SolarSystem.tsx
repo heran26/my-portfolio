@@ -1,6 +1,6 @@
 // src/components/SolarSystem.tsx
 import { useFrame, useThree } from "@react-three/fiber";
-import { useRef, useMemo, useState, useEffect } from "react";
+import { Suspense, useRef, useMemo, useState, useEffect } from "react";
 import { Mesh, Vector3 } from "three";
 import { useGLTF, Line, Html } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -170,6 +170,37 @@ function createOrbitPath(radius: number, segments: number = 64) {
   return points;
 }
 
+// Colors for the placeholder balls shown while each real model downloads
+const PLACEHOLDER_COLORS = [
+  "#a8a29e", // Mercury
+  "#e8cda0", // Venus
+  "#3b82f6", // Earth
+  "#c1440e", // Mars
+  "#d6a77a", // Jupiter
+  "#e3cf9b", // Saturn
+  "#7dd3fc", // Uranus
+  "#3b5bdb", // Neptune
+  "#c9b8a6", // Pluto
+];
+
+// A simple ball that is visible instantly, so the scene never looks empty
+function Placeholder({ radius, color }: { radius: number; color: string }) {
+  return (
+    <mesh>
+      <sphereGeometry args={[radius, 24, 24]} />
+      <meshBasicMaterial color={color} />
+    </mesh>
+  );
+}
+
+// Loads ONE model. While it downloads, only this planet shows its placeholder;
+// the rest of the solar system keeps working.
+function ModelPrimitive({ path, scale }: { path: string; scale: number }) {
+  const { scene } = useGLTF(path);
+  const cloned = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={cloned} scale={scale} />;
+}
+
 // ---------------- Component ----------------
 function SolarSystem({
   selectedPlanet,
@@ -193,49 +224,7 @@ function SolarSystem({
   const defaultCameraPosition = useMemo(() => new Vector3(80, 60, 80), []);
   const defaultTarget = useMemo(() => new Vector3(0, 5, 0), []);
 
-  const sunData = useGLTF("/models/sun.glb");
-  const mercuryData = useGLTF("/models/mercury.glb");
-  const venusData = useGLTF("/models/venus.glb");
-  const earthData = useGLTF("/models/earth.glb");
-  const marsData = useGLTF("/models/mars.glb");
-  const jupiterData = useGLTF("/models/jupiter.glb");
-  const saturnData = useGLTF("/models/saturn.glb");
-  const uranusData = useGLTF("/models/uranus.glb");
-  const neptuneData = useGLTF("/models/neptune.glb");
-  const plutoData = useGLTF("/models/pluto.glb");
-
-  const planetModels = useMemo(
-    () => [
-      mercuryData,
-      venusData,
-      earthData,
-      marsData,
-      jupiterData,
-      saturnData,
-      uranusData,
-      neptuneData,
-      plutoData,
-    ],
-    [
-      mercuryData,
-      venusData,
-      earthData,
-      marsData,
-      jupiterData,
-      saturnData,
-      uranusData,
-      neptuneData,
-      plutoData,
-    ]
-  );
-
-  // Clone each model ONCE (before, every hover re-cloned all 10 models)
-  const sunScene = useMemo(() => sunData.scene.clone(), [sunData]);
-  const planetScenes = useMemo(
-    () => planetModels.map((m) => m.scene.clone()),
-    [planetModels]
-  );
-  // Orbit lines built ONCE (before, rebuilt on every render)
+  // Orbit lines built ONCE (not on every render)
   const orbitPaths = useMemo(
     () => planets.map((p) => createOrbitPath(p.distance)),
     []
@@ -291,15 +280,13 @@ function SolarSystem({
     <group position={[0, 5, 0]}>
       {selectedPlanet === null && (
         <mesh ref={sunRef} position={[0, 0, 0]}>
-          <primitive object={sunScene} scale={1.0} />
+          <Suspense fallback={<Placeholder radius={5} color="#fdb813" />}>
+            <ModelPrimitive path="/models/sun.glb" scale={1.0} />
+          </Suspense>
         </mesh>
       )}
 
       {planets.map((planet, index) => {
-        const planetModel = planetScenes[index];
-
-        if (!planetModel || !planetModel.children.length) return null;
-
         const isVisible = selectedPlanet === null || selectedPlanet === index;
         if (!isVisible) return null;
 
@@ -330,7 +317,19 @@ function SolarSystem({
               }}
               onPointerOut={() => setHovered((h) => (h === index ? null : h))}
             >
-              <primitive object={planetModel} scale={planet.size * 2} />
+              <Suspense
+                fallback={
+                  <Placeholder
+                    radius={planet.size}
+                    color={PLACEHOLDER_COLORS[index] ?? "#888888"}
+                  />
+                }
+              >
+                <ModelPrimitive
+                  path={`/models/${planet.name.toLowerCase()}.glb`}
+                  scale={planet.size * 2}
+                />
+              </Suspense>
 
               {/* Hover label: shows which project this planet holds */}
               {hovered === index && selectedPlanet === null && (

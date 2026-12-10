@@ -786,7 +786,7 @@ const Home: React.FC = () => {
             color: "#94a3b8",
           }}
         >
-          ⬇ Scroll Down 6⬇
+          ⬇ Scroll Down ⬇
         </motion.p>
       </motion.div>
     </section>

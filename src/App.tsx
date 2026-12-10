@@ -626,22 +626,14 @@ function App() {
     return () => window.clearTimeout(t);
   }, []);
 
-  // After the page is up, quietly download the Projects code + planet models
-  // in the background so they are ready by the time you scroll there.
+    // Start downloading the Projects code + planet models shortly after the
+  // page appears, nearest planets first, so they are ready when you scroll there.
   useEffect(() => {
-    const start = () => {
+    const t = window.setTimeout(() => {
       loadProjects();
       PLANET_MODELS.forEach((m) => useGLTF.preload(m));
-    };
-    const w = window as any;
-    const id: number =
-      typeof w.requestIdleCallback === "function"
-        ? w.requestIdleCallback(start, { timeout: 8000 })
-        : window.setTimeout(start, 5000);
-    return () => {
-      if (typeof w.cancelIdleCallback === "function") w.cancelIdleCallback(id);
-      else window.clearTimeout(id);
-    };
+    }, 1500);
+    return () => window.clearTimeout(t);
   }, []);
 
   return (
